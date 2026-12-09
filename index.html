@@ -20,7 +20,7 @@
       <p>Price: £{{ lesson.price }}</p>
       <p>Space: {{ lesson.space }}</p>
 
-      <img v-bind:src="lesson.image" v-bind:alt="lesson.imageAlt" width="300">
+      <img v-bind:src="'http://localhost:3000/' + lesson.image" v-bind:alt="lesson.imageAlt" width="300">
 
       <br>
 
@@ -166,7 +166,13 @@
         };
       },
 
-      methods: {
+      methods: {     
+        async fetchData() {
+          const url = "http://localhost:3000/lessons";
+          let response = await fetch(url);
+          this.lessons = await response.json();
+        },
+
         addToCart(lesson) {
           if (this.canAddToCart(lesson)) {
             this.cart.push(lesson.id);
@@ -187,16 +193,43 @@
           }
         },
 
-        submitOrder() {
+        async submitOrder() {
           if (this.isOrderValid) {
-            alert('Your order has been submitted!');
+              const orderData = {
+                  name: this.order.name,
+                  phone: this.order.phone,
+                  lessons: this.cart
+              };
 
-            this.cart = [];
-            this.order.name = '';
-            this.order.phone = '';
-            this.displayCart = false;
+              const options = {
+                  method: 'POST',
+                  headers: {
+                      'Content-Type': 'application/json'
+                  },
+                  body: JSON.stringify(orderData)
+              };
+
+              try {
+                  const response = await fetch("http://localhost:3000/orders", options);
+
+                  if (response.ok) {
+                      alert('Your order has been submitted!');
+
+                      this.cart = [];
+                      this.order.name = '';
+                      this.order.phone = '';
+                      this.displayCart = false;
+                  }
+              } catch (error) {
+                  console.error('Error submitting order:', error);
+                  alert('There was a problem submitting your order.');
+              }
           }
-        }
+      }
+      },
+
+      created() {
+        this.fetchData();
       },
 
       computed: {
@@ -216,5 +249,3 @@
   </script>
 </body>
 </html>
-
-
