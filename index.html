@@ -193,6 +193,24 @@
           }
         },
 
+        async updateLesson(lesson) {
+          let updateBody = {
+              space: lesson.space
+          };
+
+          const url = "http://localhost:3000/lessons/" + lesson._id;
+
+          const options = {
+              method: 'PUT',
+              headers: {
+                  'Content-Type': 'application/json'
+              },
+               body: JSON.stringify(updateBody)
+          };
+
+          let response = await fetch(url, options);
+      },
+
         async submitOrder() {
           if (this.isOrderValid) {
               const orderData = {
@@ -213,6 +231,14 @@
                   const response = await fetch("http://localhost:3000/orders", options);
 
                   if (response.ok) {
+                    for (let id of this.cart) {
+                        let lesson = this.lessons.find(lesson => lesson.id === id);
+
+                        await this.updateLesson(lesson);
+                    }
+
+                    await this.fetchData();
+                    
                       alert('Your order has been submitted!');
 
                       this.cart = [];
