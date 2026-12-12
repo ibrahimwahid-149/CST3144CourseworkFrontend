@@ -20,7 +20,7 @@
       <p>Price: £{{ lesson.price }}</p>
       <p>Space: {{ lesson.space }}</p>
 
-      <img v-bind:src="'http://localhost:3000/' + lesson.image" v-bind:alt="lesson.imageAlt" width="300">
+      <img v-bind:src="'https://m01010179-backend.onrender.com/' + lesson.image" v-bind:alt="lesson.imageAlt" width="300">
 
       <br>
 
@@ -168,7 +168,7 @@
 
       methods: {     
         async fetchData() {
-          const url = "http://localhost:3000/lessons";
+          const url = "https://m01010179-backend.onrender.com/lessons";
           let response = await fetch(url);
           this.lessons = await response.json();
         },
@@ -198,7 +198,7 @@
               space: lesson.space
           };
 
-          const url = "http://localhost:3000/lessons/" + lesson._id;
+          const url = "https://m01010179-backend.onrender.com/lessons/" + lesson._id;
 
           const options = {
               method: 'PUT',
@@ -228,7 +228,7 @@
               };
 
               try {
-                  const response = await fetch("http://localhost:3000/orders", options);
+                  const response = await fetch("https://m01010179-backend.onrender.com/orders", options);
 
                   if (response.ok) {
                     for (let id of this.cart) {
@@ -238,7 +238,7 @@
                     }
 
                     await this.fetchData();
-                    
+
                       alert('Your order has been submitted!');
 
                       this.cart = [];
