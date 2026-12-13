@@ -229,8 +229,8 @@
                 return;
             }
 
-            const url = "http://localhost:3000/search?keyword="
-                        + encodeURIComponent(this.searchQuery);
+            const url = "https://m01010179-backend.onrender.com/search?keyword="
+              + encodeURIComponent(this.searchQuery);
 
             try {
                 let response = await fetch(url);
