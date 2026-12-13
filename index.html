@@ -17,6 +17,19 @@
   </button>
   <div v-if="!displayCart">
 
+    <h2>Search Lessons</h2>
+    <input type="text"
+          v-model="searchQuery"
+          placeholder="Search by subject, location, price or spaces">
+
+    <button v-on:click="searchLessons">
+      Search
+    </button>
+
+    <button v-on:click="clearSearch">
+      Clear Search
+    </button>
+
     <h2>Sort Lessons</h2>
     <label>Sort by:</label>
     <select v-model="sortType">
@@ -32,7 +45,7 @@
       <option :value="false">Descending</option>
     </select>
 
-    <div v-for="lesson in sortedLessons" :key="lesson.id">
+    <div v-for="lesson in (searchResults !== null ? searchResults : sortedLessons)" :key="lesson.id">
 
       <h1>{{ lesson.subject }}</h1>
       <p>Location: {{ lesson.location }}</p>
@@ -192,6 +205,10 @@
 
             sortType: 'subject',
             ascending: true,
+
+            searchQuery: '',
+            searchResults: null,
+
             order: {
                 name: '',
                 phone: ''
@@ -204,6 +221,35 @@
           const url = "https://m01010179-backend.onrender.com/lessons";
           let response = await fetch(url);
           this.lessons = await response.json();
+        },
+
+        async searchLessons() {
+            if (this.searchQuery.trim() === '') {
+                alert('Please enter a search term.');
+                return;
+            }
+
+            const url = "http://localhost:3000/search?keyword="
+                        + encodeURIComponent(this.searchQuery);
+
+            try {
+                let response = await fetch(url);
+
+                if (!response.ok) {
+                    throw new Error("Search request failed");
+                }
+
+                this.searchResults = await response.json();
+
+            } catch (error) {
+                console.error("Error searching lessons:", error);
+                alert("There was a problem searching for lessons.");
+            }
+        },
+
+        clearSearch() {
+            this.searchQuery = '';
+            this.searchResults = null;
         },
 
         addToCart(lesson) {
