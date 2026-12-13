@@ -11,48 +11,79 @@
 
   
 <div id="mydiv">
-  <button v-on:click="displayCart = !displayCart" v-bind:disabled="numberOfItems === 0"> Checkout ({{ numberOfItems }}) </button>
-
+  <button v-on:click="displayCart = !displayCart"
+          v-bind:disabled="numberOfItems === 0">
+    Checkout ({{ numberOfItems }})
+  </button>
   <div v-if="!displayCart">
-    <div v-for="lesson in lessons" :key="lesson.id">
+
+    <h2>Sort Lessons</h2>
+    <label>Sort by:</label>
+    <select v-model="sortType">
+      <option value="subject">Subject</option>
+      <option value="location">Location</option>
+      <option value="price">Price</option>
+      <option value="space">Spaces</option>
+    </select>
+
+    <label>Order:</label>
+    <select v-model="ascending">
+      <option :value="true">Ascending</option>
+      <option :value="false">Descending</option>
+    </select>
+
+    <div v-for="lesson in sortedLessons" :key="lesson.id">
+
       <h1>{{ lesson.subject }}</h1>
       <p>Location: {{ lesson.location }}</p>
       <p>Price: £{{ lesson.price }}</p>
       <p>Space: {{ lesson.space }}</p>
 
-      <img v-bind:src="'https://m01010179-backend.onrender.com/' + lesson.image" v-bind:alt="lesson.imageAlt" width="300">
+      <img v-bind:src="'https://m01010179-backend.onrender.com/' + lesson.image"
+           v-bind:alt="lesson.imageAlt" width="300">
 
       <br>
 
-      <button v-on:click="addToCart(lesson)" v-bind:disabled="!canAddToCart(lesson)"> Add to Cart </button>
+      <button v-on:click="addToCart(lesson)"
+              v-bind:disabled="!canAddToCart(lesson)">
+        Add to Cart
+      </button>
+
     </div>
   </div>
 
   <div v-else>
-    <h1>Shopping cart</h1>
-    <button v-on:click="displayCart = false"> Back to Lessons </button>
-    <h2>Customer Details</h2>
 
+    <h1>Shopping cart</h1>
+    <button v-on:click="displayCart = false">
+      Back to Lessons
+    </button>
+
+    <h2>Customer Details</h2>
     <p>Name: <input type="text" v-model="order.name" placeholder="Enter your name"></p>
     <p>Phone: <input type="tel" v-model="order.phone" placeholder="Enter your phone number"></p>
+
     <p>You have {{ numberOfItems }} lesson(s) in your cart.</p>
 
     <div v-for="lesson in lessons" :key="lesson.id">
       <div v-if="cart.includes(lesson.id)">
+
         <h2>{{ lesson.subject }}</h2>
         <p>Price: £{{ lesson.price }}</p>
 
-        <button v-on:click="removeFromCart(lesson)"> Remove </button>
+        <button v-on:click="removeFromCart(lesson)">
+          Remove
+        </button>
+
       </div>
     </div>
 
     <h2>Checkout</h2>
-
-    <button
-      v-on:click="submitOrder"
-      v-bind:disabled="!isOrderValid">
+    <button v-on:click="submitOrder"
+            v-bind:disabled="!isOrderValid">
       Checkout
     </button>
+
   </div>
 </div>
 
@@ -159,10 +190,12 @@
             cart: [],
             displayCart: false,
 
+            sortType: 'subject',
+            ascending: true,
             order: {
-            name: '',
-            phone: ''
-          }
+                name: '',
+                phone: ''
+            }
         };
       },
 
@@ -193,23 +226,29 @@
           }
         },
 
+        
         async updateLesson(lesson) {
-          let updateBody = {
-              space: lesson.space
-          };
+            let updateBody = {
+                space: lesson.space
+            };
 
-          const url = "https://m01010179-backend.onrender.com/lessons/" + lesson._id;
+            const url = "https://m01010179-backend.onrender.com/lessons/" + lesson._id;
 
-          const options = {
-              method: 'PUT',
-              headers: {
-                  'Content-Type': 'application/json'
-              },
-               body: JSON.stringify(updateBody)
-          };
+            const options = {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(updateBody)
+            };
 
-          let response = await fetch(url, options);
-      },
+            let response = await fetch(url, options);
+
+            if (!response.ok) {
+                throw new Error("Failed to update lesson availability");
+            }
+        },
+
 
         async submitOrder() {
           if (this.isOrderValid) {
@@ -267,7 +306,21 @@
           return /^[a-zA-Z ]+$/.test(this.order.name.trim()) &&
                 /^[0-9]+$/.test(this.order.phone.trim()) &&
                 this.numberOfItems > 0;
-        }
+        },
+
+        sortedLessons() {
+          return this.lessons.slice().sort((a, b) => {
+              let result;
+
+              if (this.sortType === 'subject' || this.sortType === 'location') {
+                  result = a[this.sortType].localeCompare(b[this.sortType]);
+              } else {
+                  result = a[this.sortType] - b[this.sortType];
+              }
+              return this.ascending ? result : -result;
+          });
+      }
+
       },
     });
 
