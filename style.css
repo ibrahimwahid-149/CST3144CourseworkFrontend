@@ -3,6 +3,7 @@
     box-sizing: border-box;
 }
 
+/* General page styling */
 body {
     margin: 0;
     padding: 0;
@@ -26,6 +27,7 @@ h1 {
     margin-bottom: 25px;
 }
 
+/* Subheading styles */
 h2 {
     color: #214e7c;
 }
@@ -41,6 +43,7 @@ h2 {
     transition: transform 0.2s, box-shadow 0.2s;
 }
 
+/* Adds a hover effect to lesson cards */
 .lesson-card:hover {
     transform: translateY(-4px);
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
@@ -77,17 +80,9 @@ h2 {
     margin-top: 20px;
 }
 
-/* Lesson cards */
 .lesson-card {
     margin: 0;
     width: 100%;
-}
-
-/* Mobile layout */
-@media (max-width: 550px) {
-    .lesson-grid {
-        grid-template-columns: 1fr;
-    }
 }
 
 /* Search, teacher and sorting controls */
@@ -100,11 +95,13 @@ h2 {
     padding: 5px 0;
 }
 
+/* Styles labels for the controls */
 .control-row label {
     font-weight: bold;
     color: #173b67;
 }
 
+/* Styles input fields and dropdown lists */
 input, select {
     padding: 10px;
     border: 1px solid #cbd5e1;
@@ -112,6 +109,7 @@ input, select {
     font-size: 14px;
 }
 
+/* Adjusts the search input width */
 .control-row input {
     min-width: 250px;
     flex: 1;
@@ -135,6 +133,7 @@ input, select {
     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
 }
 
+/* Centres the checkout headings and messages */
 .checkout-section h2,
 .checkout-section p {
     text-align: center;
@@ -144,6 +143,7 @@ input, select {
     margin-left: 10px;
 }
 
+/* Displays a teacher's lessons in a horizontal row */
 .teacher-lessons-row {
     display: flex;
     flex-wrap: nowrap;
@@ -151,11 +151,13 @@ input, select {
     margin: 20px 0;
 }
 
+/* Allows teacher lesson cards to share the available space */
 .teacher-lessons-row .lesson-card {
     flex: 1;
     min-width: 0;
 }
 
+/* General button styling */
 button {
     background-color: #245b91;
     color: white;
@@ -168,6 +170,7 @@ button {
     transition: background-color 0.2s, transform 0.2s, box-shadow 0.2s;
 }
 
+/* Changes button appearance when the mouse hovers over it */
 button:hover:not(:disabled) {
     background-color: #173b67;
     transform: translateY(-2px);
@@ -178,6 +181,7 @@ button:active:not(:disabled) {
     transform: translateY(0);
 }
 
+/* Changes the appearance of disabled buttons */
 button:disabled {
     background-color: #aab7c4;
     cursor: not-allowed;
