@@ -249,7 +249,7 @@
         },
 
         async fetchTeachers() {
-          const url = "http://localhost:3000/teachers";
+          const url = "https://m01010179-backend.onrender.com/teachers";
 
           let response = await fetch(url);
           this.teachers = await response.json();
@@ -261,7 +261,7 @@
                 return;
             }
 
-            const url = "http://localhost:3000/teachers/"
+            const url = "https://m01010179-backend.onrender.com/teachers/"
                 + this.selectedTeacher + "/lessons";
 
             let response = await fetch(url);
