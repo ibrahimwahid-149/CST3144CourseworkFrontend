@@ -4,54 +4,66 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>After-School Lesson</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
   <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 
-  
+<!-- Main container for the Vue application -->
 <div id="mydiv">
+  <h1 class="site-title">After-School Lessons</h1>
   <button v-on:click="displayCart = !displayCart"
           v-bind:disabled="numberOfItems === 0">
     Checkout ({{ numberOfItems }})
   </button>
   <div v-if="!displayCart">
 
-    <h2>Search Lessons</h2>
-    <input type="text"
-          v-model="searchQuery"
-          placeholder="Search by subject, location, price or spaces">
+    <!-- Allows users to search for lessons by subject, location, price or spaces -->
+    <div class="control-row">
+        <label>Search:</label>
+        <input type="text"
+              v-model="searchQuery"
+              placeholder="Subject, location, price or spaces">
 
-    <button v-on:click="searchLessons">
-      Search
-    </button>
-
-    <button v-on:click="clearSearch">
-      Clear Search
-    </button>
-
-    <h2>Find Lessons by Teacher</h2>
-
-    <select v-model="selectedTeacher">
-      <option value="">Select a teacher</option>
-      <option v-for="teacher in teachers"
-              :key="teacher._id"
-              :value="teacher._id">
-        {{ teacher.firstName }} {{ teacher.lastName }}
-      </option>
-    </select>
-
-    <button v-on:click="fetchTeacherLessons">
-      View Teacher's Lessons
-    </button>
-
-    <div v-for="lesson in teacherLessons" :key="lesson.id">
-      <h3>{{ lesson.subject }}</h3>
-      <p>Location: {{ lesson.location }}</p>
-      <p>Price: £{{ lesson.price }}</p>
+        <button v-on:click="searchLessons">Search</button>
+        <button v-on:click="clearSearch">Clear</button>
     </div>
 
-    <h2>Sort Lessons</h2>
+    <p v-if="searchMessage">{{ searchMessage }}</p>
+
+    <!-- Allows users to select a teacher and view the lessons they teach -->
+    <div class="control-row">
+        <label>Teacher:</label>
+
+        <select v-model="selectedTeacher">
+            <option value="">Select a teacher</option>
+            <option v-for="teacher in teachers"
+                    :key="teacher._id"
+                    :value="teacher._id">
+                {{ teacher.firstName }} {{ teacher.lastName }}
+            </option>
+        </select>
+
+        <button v-on:click="fetchTeacherLessons">
+            View Lessons
+        </button>
+    </div>
+
+    <p v-if="teacherMessage">{{ teacherMessage }}</p>
+    <div class="teacher-lessons-row">
+        <div class="lesson-card"
+            v-for="lesson in teacherLessons"
+            :key="lesson.id">
+
+            <h3>{{ lesson.subject }}</h3>
+            <p>Location: {{ lesson.location }}</p>
+            <p>Price: £{{ lesson.price }}</p>
+
+        </div>
+    </div>
+
+    <!-- Allows users to sort lessons by different properties and order -->
     <label>Sort by:</label>
     <select v-model="sortType">
       <option value="subject">Subject</option>
@@ -66,7 +78,9 @@
       <option :value="false">Descending</option>
     </select>
 
-    <div v-for="lesson in (searchResults !== null ? searchResults : sortedLessons)" :key="lesson.id">
+<!-- Displays either the search results or the sorted list of lessons -->
+<div class="lesson-grid">
+    <div class="lesson-card" v-for="lesson in (searchResults !== null ? searchResults : sortedLessons)" :key="lesson.id">
 
       <h1>{{ lesson.subject }}</h1>
       <p>Location: {{ lesson.location }}</p>
@@ -82,15 +96,17 @@
               v-bind:disabled="!canAddToCart(lesson)">
         Add to Cart
       </button>
-
+    </div>
     </div>
   </div>
 
+  <!-- Shopping cart and checkout section -->
   <div v-else>
 
     <h1>Shopping cart</h1>
-    <button v-on:click="displayCart = false">
-      Back to Lessons
+    <div class="checkout-section">
+    <button v-on:click="displayCart = false; orderMessage = ''">
+        Back to Lessons
     </button>
 
     <h2>Customer Details</h2>
@@ -112,16 +128,17 @@
       </div>
     </div>
 
-    <h2>Checkout</h2>
+    <h2>Order</h2>
     <button v-on:click="submitOrder"
             v-bind:disabled="!isOrderValid">
-      Checkout
+      Order
     </button>
-
+    <p v-if="orderMessage">{{ orderMessage }}</p>
+  </div>
   </div>
 </div>
 
-
+  <!-- manages lesson data, user interactions and checkout -->
   <script type="module">
     const { createApp } = Vue;
 
@@ -234,6 +251,10 @@
             selectedTeacher: '',
             teacherLessons: [],
 
+            teacherMessage: '',
+            searchMessage: '',
+            orderMessage: '',
+
             order: {
                 name: '',
                 phone: ''
@@ -257,9 +278,11 @@
 
         async fetchTeacherLessons() {
             if (this.selectedTeacher === '') {
-                alert('Please select a teacher.');
+                this.teacherMessage = 'Please select a teacher.';
+                this.teacherLessons = [];
                 return;
             }
+            this.teacherMessage = '';
 
             const url = "https://m01010179-backend.onrender.com/teachers/"
                 + this.selectedTeacher + "/lessons";
@@ -270,9 +293,11 @@
 
         async searchLessons() {
             if (this.searchQuery.trim() === '') {
-                alert('Please enter a search term.');
+                this.searchMessage = 'Please enter a search term.';
+                this.searchResults = null;
                 return;
             }
+            this.searchMessage = '';
 
             const url = "https://m01010179-backend.onrender.com/search?keyword="
               + encodeURIComponent(this.searchQuery);
@@ -284,24 +309,32 @@
                     throw new Error("Search request failed");
                 }
 
-                this.searchResults = await response.json();
+                const results = await response.json();
+
+                this.searchResults = results.map(searchLesson =>
+                    this.lessons.find(lesson => lesson.id === searchLesson.id)
+                ).filter(lesson => lesson !== undefined);
 
             } catch (error) {
                 console.error("Error searching lessons:", error);
-                alert("There was a problem searching for lessons.");
+                this.searchMessage = "There was a problem searching for lessons.";
             }
         },
 
         clearSearch() {
             this.searchQuery = '';
             this.searchResults = null;
+            this.searchMessage = '';
         },
 
         addToCart(lesson) {
-          if (this.canAddToCart(lesson)) {
-            this.cart.push(lesson.id);
-            lesson.space--;
-          }
+            const originalLesson = this.lessons.find(item => item.id === lesson.id);
+
+            if (originalLesson && originalLesson.space > 0) {
+                this.cart.push(lesson.id);
+                originalLesson.space--;
+                lesson.space = originalLesson.space;
+            }
         },
 
         canAddToCart(lesson) {
@@ -309,15 +342,16 @@
         },
 
         removeFromCart(lesson) {
-          const index = this.cart.indexOf(lesson.id);
+            const index = this.cart.indexOf(lesson.id);
+            const originalLesson = this.lessons.find(item => item.id === lesson.id);
 
-          if (index !== -1) {
-            this.cart.splice(index, 1);
-            lesson.space++;
-          }
+            if (index !== -1 && originalLesson) {
+                this.cart.splice(index, 1);
+                originalLesson.space++;
+                lesson.space = originalLesson.space;
+            }
         },
-
-        
+     
         async updateLesson(lesson) {
             let updateBody = {
                 space: lesson.space
@@ -334,7 +368,6 @@
             };
 
             let response = await fetch(url, options);
-
             if (!response.ok) {
                 throw new Error("Failed to update lesson availability");
             }
@@ -368,17 +401,15 @@
                     }
 
                     await this.fetchData();
-
-                      alert('Your order has been submitted!');
+                      this.orderMessage = 'Your order has been submitted successfully!';
 
                       this.cart = [];
                       this.order.name = '';
                       this.order.phone = '';
-                      this.displayCart = false;
                   }
               } catch (error) {
                   console.error('Error submitting order:', error);
-                  alert('There was a problem submitting your order.');
+                  this.orderMessage = 'There was a problem submitting your order.';
               }
           }
       }
