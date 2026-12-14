@@ -30,6 +30,27 @@
       Clear Search
     </button>
 
+    <h2>Find Lessons by Teacher</h2>
+
+    <select v-model="selectedTeacher">
+      <option value="">Select a teacher</option>
+      <option v-for="teacher in teachers"
+              :key="teacher._id"
+              :value="teacher._id">
+        {{ teacher.firstName }} {{ teacher.lastName }}
+      </option>
+    </select>
+
+    <button v-on:click="fetchTeacherLessons">
+      View Teacher's Lessons
+    </button>
+
+    <div v-for="lesson in teacherLessons" :key="lesson.id">
+      <h3>{{ lesson.subject }}</h3>
+      <p>Location: {{ lesson.location }}</p>
+      <p>Price: £{{ lesson.price }}</p>
+    </div>
+
     <h2>Sort Lessons</h2>
     <label>Sort by:</label>
     <select v-model="sortType">
@@ -209,6 +230,10 @@
             searchQuery: '',
             searchResults: null,
 
+            teachers: [],
+            selectedTeacher: '',
+            teacherLessons: [],
+
             order: {
                 name: '',
                 phone: ''
@@ -221,6 +246,26 @@
           const url = "https://m01010179-backend.onrender.com/lessons";
           let response = await fetch(url);
           this.lessons = await response.json();
+        },
+
+        async fetchTeachers() {
+          const url = "http://localhost:3000/teachers";
+
+          let response = await fetch(url);
+          this.teachers = await response.json();
+        },
+
+        async fetchTeacherLessons() {
+            if (this.selectedTeacher === '') {
+                alert('Please select a teacher.');
+                return;
+            }
+
+            const url = "http://localhost:3000/teachers/"
+                + this.selectedTeacher + "/lessons";
+
+            let response = await fetch(url);
+            this.teacherLessons = await response.json();
         },
 
         async searchLessons() {
@@ -340,7 +385,8 @@
       },
 
       created() {
-        this.fetchData();
+          this.fetchData();
+          this.fetchTeachers();
       },
 
       computed: {
